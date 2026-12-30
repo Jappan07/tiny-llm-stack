@@ -4,8 +4,6 @@ A small language model and the server that runs it, built from the basic parts: 
 
 It trains on a laptop in about 8 minutes, on Python's own standard library source, so there is no dataset to download.
 
-Built with [Claude Code](https://claude.com/claude-code).
-
 | Stage | Status |
 |---|---|
 | 1. Model: tokeniser, transformer, training | Built |
