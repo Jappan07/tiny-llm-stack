@@ -1,0 +1,81 @@
+{
+  "chip": "Apple M4",
+  "device": "mps",
+  "torch": "2.16.0",
+  "repeats": 3,
+  "speed": [
+    {
+      "setup": "no cache, one at a time",
+      "requests": 12,
+      "tokens": 808,
+      "tokens_per_second": 453,
+      "slowest_run": 441,
+      "fastest_run": 473,
+      "same_output_as_one_at_a_time": "12/12"
+    },
+    {
+      "setup": "KV cache, one at a time",
+      "requests": 12,
+      "tokens": 808,
+      "tokens_per_second": 472,
+      "slowest_run": 441,
+      "fastest_run": 489,
+      "same_output_as_one_at_a_time": "12/12"
+    },
+    {
+      "setup": "static batching, 16 slots",
+      "requests": 48,
+      "tokens": 3410,
+      "tokens_per_second": 2411,
+      "slowest_run": 1944,
+      "fastest_run": 2620,
+      "median_seconds_to_finish": 0.71,
+      "same_output_as_one_at_a_time": "12/12"
+    },
+    {
+      "setup": "continuous batching, 4 slots",
+      "requests": 48,
+      "tokens": 3410,
+      "tokens_per_second": 1497,
+      "slowest_run": 1026,
+      "fastest_run": 1612,
+      "median_seconds_to_finish": 1.07,
+      "same_output_as_one_at_a_time": "12/12"
+    },
+    {
+      "setup": "continuous batching, 16 slots",
+      "requests": 48,
+      "tokens": 3410,
+      "tokens_per_second": 2586,
+      "slowest_run": 2365,
+      "fastest_run": 2718,
+      "median_seconds_to_finish": 0.66,
+      "same_output_as_one_at_a_time": "12/12"
+    },
+    {
+      "setup": "continuous batching, 32 slots",
+      "requests": 48,
+      "tokens": 3410,
+      "tokens_per_second": 3056,
+      "slowest_run": 3032,
+      "fastest_run": 3399,
+      "median_seconds_to_finish": 0.68,
+      "same_output_as_one_at_a_time": "12/12"
+    },
+    {
+      "setup": "continuous batching, 16 slots, int8",
+      "requests": 48,
+      "tokens": 3410,
+      "tokens_per_second": 2280,
+      "slowest_run": 1786,
+      "fastest_run": 2564,
+      "median_seconds_to_finish": 0.74
+    }
+  ],
+  "size": {
+    "float32_mb": 20.3,
+    "int8_mb": 5.9,
+    "float32_held_out_loss": 2.5857,
+    "int8_held_out_loss": 2.5858
+  }
+}

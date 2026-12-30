@@ -1,0 +1,56 @@
+{
+  "device": "mps",
+  "torch": "2.16.0",
+  "parameters": 5082368,
+  "train_files": 376,
+  "held_out_files": 44,
+  "train_tokens": 2874602,
+  "held_out_tokens": 300069,
+  "vocab": 1024,
+  "batch": 32,
+  "best_held_out_loss": 2.5856765866279603,
+  "history": [
+    {
+      "step": 0,
+      "train_loss": 6.9473552227020265,
+      "held_out_loss": 6.948095846176147,
+      "seconds": 5
+    },
+    {
+      "step": 200,
+      "train_loss": 3.443784272670746,
+      "held_out_loss": 3.5635157585144044,
+      "seconds": 82
+    },
+    {
+      "step": 400,
+      "train_loss": 2.843731236457825,
+      "held_out_loss": 3.09509859085083,
+      "seconds": 158
+    },
+    {
+      "step": 600,
+      "train_loss": 2.525097095966339,
+      "held_out_loss": 2.864171326160431,
+      "seconds": 234
+    },
+    {
+      "step": 800,
+      "train_loss": 2.311571055650711,
+      "held_out_loss": 2.7183956623077394,
+      "seconds": 312
+    },
+    {
+      "step": 1000,
+      "train_loss": 2.175626415014267,
+      "held_out_loss": 2.629844969511032,
+      "seconds": 390
+    },
+    {
+      "step": 1200,
+      "train_loss": 2.106977438926697,
+      "held_out_loss": 2.5856765866279603,
+      "seconds": 467
+    }
+  ]
+}

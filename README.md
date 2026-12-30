@@ -1,25 +1,73 @@
 # tiny-llm-stack
 
-A small language model stack, written from scratch to understand each layer: the model, the server that runs it, and the training that improves it.
+A small language model and the server that runs it, built from the basic parts: tokeniser, transformer, training loop, KV cache, continuous batching, int8 quantisation and a streaming HTTP API. PyTorch provides tensors and gradients; everything above that is in this repo, in under 800 lines.
 
-**Status: just set up. No code yet; stage 1 is next.**
+It trains on a laptop in about 8 minutes, on Python's own standard library source, so there is no dataset to download.
 
-| Stage | Goal | Done when | Status |
-|---|---|---|---|
-| 1. Tiny GPT | Tokeniser, attention and training loop in PyTorch | It trains and generates text, and I can explain every line | Next |
-| 2. Model server | KV cache, continuous batching, quantisation | Within 3x of vLLM's throughput on one GPU | Not started |
-| 3. Coding model | Fine-tune a small open model, then reinforcement learning with passing tests as the reward | Beats the original on tasks it never saw | Not started |
-| 4. Many machines | Queues, scheduling, failure recovery | A machine dies under load and no request is lost | Not started |
+Built with [Claude Code](https://claude.com/claude-code).
 
-## Rules
+| Stage | Status |
+|---|---|
+| 1. Model: tokeniser, transformer, training | Built |
+| 2. Server: KV cache, continuous batching, int8, streaming | Built. Not yet compared with vLLM, which needs a rented GPU |
+| 3. Fine-tune an open coding model, then reinforcement learning with passing tests as the reward | Not started |
+| 4. Serve from several machines and survive losing one | Not started |
 
-- The core code is written by hand. AI may explain and review it, not write it.
-- Speed, cost and accuracy are measured before and after each change.
-- Each stage ends with a write-up, including what failed.
+## Run it
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e '.[dev]'
+pytest                        # 26 tests, a few seconds
+python -m tiny_llm.train      # writes checkpoints/model.pt
+python -m tiny_llm.server     # http://127.0.0.1:8000
+```
+
+```bash
+curl -N localhost:8000/generate -d '{"prompt": "def read_file(path):\n    ", "max_tokens": 80, "stream": true}'
+```
 
 ## Results
 
-None yet. Benchmarks will go here with the hardware, settings and commands needed to repeat them.
+Apple M4 laptop, 16 GB, PyTorch 2.16, float32.
+
+**Training.** 5.1M parameters, 2.9M training tokens. Loss on 44 files the model never saw fell from 6.95 to 2.59 in 1,200 steps ([log](results/train.json)). It writes text that looks like Python, with real indentation and docstrings, but not code that works. That is expected at this size.
+
+**Serving.** Tokens per second, median of 3 runs with the slowest and fastest in brackets. Rows one and two run 12 requests; the others run 48.
+
+| Setup | GPU (MPS) | CPU |
+|---|---|---|
+| No cache, one request at a time | 453 (441–473) | 234 (157–295) |
+| KV cache, one at a time | 472 (441–489) | 765 (723–784) |
+| Static batching, 16 slots | 2,411 (1,944–2,620) | 2,507 (1,661–2,576) |
+| Continuous batching, 16 slots | 2,586 (2,365–2,718) | 2,724 (2,581–3,125) |
+| Continuous batching, 32 slots | 3,056 (3,032–3,399) | 3,500 (3,025–3,942) |
+| Continuous batching, 16 slots, int8 | 2,280 (1,786–2,564) | 2,428 (1,947–2,589) |
+
+What this shows:
+
+- **Batching matters most.** 32 slots gives 6.5x the throughput of one request at a time on the GPU, and 4.6x on the CPU.
+- **The KV cache is 3.3x faster on the CPU and makes no real difference on the GPU.** The likely reason is that this model is so small that starting each GPU step costs more than the maths the cache saves.
+- **Continuous batching did not clearly beat static batching.** The medians are higher, but the ranges overlap. This test sends every request at once; it should matter more when requests arrive over time, which is not measured yet.
+- **Int8 cuts weights from 20.3 MB to 5.9 MB** with held-out loss unchanged (2.5857 to 2.5858). It is not faster, because weights are turned back into floats before use.
+
+Repeat with `python bench.py` and `python bench.py --device cpu --out results/bench-cpu.json`. Raw numbers are in [results](results).
+
+## How it works
+
+- [`tokenizer.py`](tiny_llm/tokenizer.py): byte-level BPE. Training only revisits words that contain the merged pair, so it takes seconds.
+- [`model.py`](tiny_llm/model.py): decoder with RoPE, RMSNorm and SwiGLU. The cache gives each sequence its own slot and position.
+- [`engine.py`](tiny_llm/engine.py): the batching loop. A finished request frees its slot at once for the next one.
+- [`quant.py`](tiny_llm/quant.py): int8 weights with one scale per output row.
+- [`server.py`](tiny_llm/server.py): HTTP API on the standard library. If a streaming client disconnects, its slot is freed.
+
+The most useful test checks that batching never changes an answer: 17 requests share 4 slots, and each must match the same prompt run alone with no cache.
+
+## Limits
+
+- 256 tokens of context, prompt included.
+- Prompts are processed one at a time, so a burst of long prompts delays requests already running.
+- No authentication. The server only listens on your own machine.
 
 ## Learning from
 
