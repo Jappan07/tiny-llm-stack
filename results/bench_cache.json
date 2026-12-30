@@ -1,0 +1,77 @@
+{
+  "small on mps": {
+    "parameters": 5082368,
+    "steps": [
+      {
+        "length": 32,
+        "no_cache_ms": 1.44,
+        "cache_ms": 1.32
+      },
+      {
+        "length": 64,
+        "no_cache_ms": 1.49,
+        "cache_ms": 1.29
+      },
+      {
+        "length": 128,
+        "no_cache_ms": 1.75,
+        "cache_ms": 1.37
+      },
+      {
+        "length": 256,
+        "no_cache_ms": 2.85,
+        "cache_ms": 1.45
+      }
+    ]
+  },
+  "large on mps": {
+    "parameters": 85740288,
+    "steps": [
+      {
+        "length": 32,
+        "no_cache_ms": 5.97,
+        "cache_ms": 4.77
+      },
+      {
+        "length": 64,
+        "no_cache_ms": 7.63,
+        "cache_ms": 5.05
+      },
+      {
+        "length": 128,
+        "no_cache_ms": 11.29,
+        "cache_ms": 5.21
+      },
+      {
+        "length": 256,
+        "no_cache_ms": 21.58,
+        "cache_ms": 5.58
+      }
+    ]
+  },
+  "small on cpu": {
+    "parameters": 5082368,
+    "steps": [
+      {
+        "length": 32,
+        "no_cache_ms": 1.27,
+        "cache_ms": 0.98
+      },
+      {
+        "length": 64,
+        "no_cache_ms": 1.88,
+        "cache_ms": 1.2
+      },
+      {
+        "length": 128,
+        "no_cache_ms": 3.05,
+        "cache_ms": 1.04
+      },
+      {
+        "length": 256,
+        "no_cache_ms": 6.22,
+        "cache_ms": 1.1
+      }
+    ]
+  }
+}

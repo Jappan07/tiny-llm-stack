@@ -45,11 +45,21 @@ Apple M4 laptop, 16 GB, PyTorch 2.16, float32.
 What this shows:
 
 - **Batching matters most.** 32 slots gives 6.5x the throughput of one request at a time on the GPU, and 4.6x on the CPU.
-- **The KV cache is 3.3x faster on the CPU and makes no real difference on the GPU.** The likely reason is that this model is so small that starting each GPU step costs more than the maths the cache saves.
+- **The KV cache depends on text length and model size.** In this test it is about 3x faster on the CPU (3.3x in the table, mostly 2.8x to 3.1x in reruns) and makes no real difference on the GPU. The table below shows why.
 - **Continuous batching did not clearly beat static batching.** The medians are higher, but the ranges overlap. This test sends every request at once; it should matter more when requests arrive over time, which is not measured yet.
 - **Int8 cuts weights from 20.3 MB to 5.9 MB** with held-out loss unchanged (2.5857 to 2.5858). It is not faster, because weights are turned back into floats before use.
 
-Repeat with `python bench.py` and `python bench.py --device cpu --out results/bench-cpu.json`. Raw numbers are in [results](results).
+**When the KV cache pays off.** Milliseconds for the model to produce one token, without → with the cache:
+
+| Text length | 5M model, CPU | 5M model, GPU | 86M model, GPU |
+|---|---|---|---|
+| 32 tokens | 1.27 → 0.98 | 1.44 → 1.32 | 5.97 → 4.77 |
+| 128 tokens | 3.05 → 1.04 | 1.75 → 1.37 | 11.29 → 5.21 |
+| 256 tokens | 6.22 → 1.10 | 2.85 → 1.45 | 21.58 → 5.58 |
+
+On the GPU, the small model takes nearly the same time for 32 tokens as for 128, so there is little for the cache to save. At 256 tokens it is about 2x faster, and with a larger model 3x to 4x. The speed test above mostly uses shorter texts.
+
+Repeat with `python bench.py` and `python bench.py --device cpu --out results/bench-cpu.json`, and the cache table with `python bench_cache.py`. Speeds move between runs, more so if the machine is busy. Raw numbers are in [results](results).
 
 ## How it works
 
